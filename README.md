@@ -9,7 +9,7 @@
 ![Status](https://img.shields.io/badge/Status-In_Progress-yellow)
 
 An advanced **multi‑vendor e‑commerce** web application with a **Spring Boot** backend and a **React + TypeScript** frontend.  
-Supports **customers, sellers, and admins** with authentication, product/catalog management, checkout with **Razorpay/Stripe**, analytics, and more. 
+Supports **customers, sellers, and admins** with authentication, product/catalog management, checkout with **Razorpay/Stripe**, analytics, and more.
 
 Built with a strong focus on **DevSecOps, Scalability, and Cloud-Native** practices.
 
@@ -17,14 +17,13 @@ Built with a strong focus on **DevSecOps, Scalability, and Cloud-Native** practi
 
 ## 📁 Monorepo Layout
 
-
+```text
 Ecommerce-react-spring-boot/
 ├─ Ecomm-react-tsx-frontend/     # React + TypeScript app (Redux Toolkit, MUI, Tailwind)
 ├─ Ecomm-springboot-backend/      # Spring Boot REST API (JWT, Spring Security, MySQL)
 ├─ .github/workflows/             # GitHub Actions CI/CD Pipelines
 └─ k8s-manifests/                 # Helm Charts & Kubernetes YAML files
-
-
+```
 
 ---
 
@@ -32,31 +31,30 @@ Ecommerce-react-spring-boot/
 
 ### Backend
 
-* Spring Boot, Spring Security, JWT, Java Mail Sender
-* MySQL (JPA/Hibernate)
+- Spring Boot, Spring Security, JWT, Java Mail Sender
+- MySQL (JPA/Hibernate)
 
 ### Frontend
 
-* React (TypeScript), Redux Toolkit, React Router DOM, Axios
-* Tailwind CSS, MUI, Formik + Yup
+- React (TypeScript), Redux Toolkit, React Router DOM, Axios
+- Tailwind CSS, MUI, Formik + Yup
 
 ### DevOps & Cloud Infrastructure 🚀
 
-* **CI/CD:** GitHub Actions
-* **Code Quality & Security:** SonarCloud, OWASP Dependency Check, Trivy (Container Scanning)
-* **Containerization:** Docker & Docker Hub
-* **Orchestration:** Kubernetes (K8s), Helm Charts
-* **GitOps:** ArgoCD (Continuous Deployment)
-* **Observability:** Prometheus & Grafana (Planned)
+- **CI/CD:** GitHub Actions
+- **Code Quality & Security:** SonarCloud, OWASP Dependency Check, Trivy (Container Scanning)
+- **Containerization:** Docker & Docker Hub
+- **Orchestration:** Kubernetes (K8s), Helm Charts
+- **GitOps:** ArgoCD (Continuous Deployment)
+- **Observability:** Prometheus & Grafana (Planned)
 
 ### Payments
 
-* **Razorpay** (India) & **Stripe** (International)
+- **Razorpay** (India) & **Stripe** (International)
 
 ---
 
 ## ⚙️ Architecture & CI/CD Flow
-
 
 ```mermaid
 graph TD
@@ -88,6 +86,43 @@ graph TD
     end
 ```
 
+---
+
+## 🌍 Multi-Environment Deployment Strategy
+
+The application is designed to support multiple deployment environments through a controlled, progressive CI/CD workflow.
+
+### Environment Configuration
+
+| Environment | Purpose | Deployment Strategy |
+| :--- | :--- | :--- |
+| **Development** | Initial application & integration testing | Automatic deployment on push |
+| **QA / Staging** | Functional, API, and regression testing | Controlled promotion |
+| **Production** | Live application environment | Approval-based deployment |
+
+### Build Once, Deploy Many
+
+- The application is built and packaged **once** during CI.
+- A versioned, immutable Docker image is pushed to **Docker Hub**.
+- The **exact same image** is promoted across Dev, Staging, and Production (no environment-specific rebuilds).
+- Environment-specific configurations and secrets are injected at runtime via Kubernetes ConfigMaps/Secrets.
+- Production deployments require explicit manual approval before syncing.
+
+### Release & Rollback Strategy
+
+- **Immutable Tagging:** Docker images are tagged using semantic versions or Git commit SHAs (never relying on `:latest` in Production).
+- **Version Retention:** Previously deployed stable image versions are retained in the registry.
+- **Fast Rollback:** Failed releases can be rolled back immediately by reverting the image tag in the GitOps manifest repo (ArgoCD) or via `helm rollback`.
+
+### Post-Deployment Verification
+
+After each deployment, the following health checks are verified:
+- **Kubernetes State:** Pod readiness, liveness probes, and rollout status (`kubectl rollout status`).
+- **Health Endpoints:** Spring Boot Actuator health endpoint verification.
+- **Logs:** Container and application log inspection for startup errors.
+- **Smoke Tests:** Service availability and critical API endpoint checks.
+
+> _Note: Environment-specific deployment workflows, approval gates, and automated rollbacks are being implemented progressively as part of the project roadmap._
 
 ---
 
@@ -95,91 +130,58 @@ graph TD
 
 ### 👤 Customer
 
-* Chatbot for queries (order history, cart, product details)
-* Browse products with **filter, sort, pagination**
-* Cart & Checkout: **coupons**, **addresses**, **Razorpay/Stripe**
-* Wishlist, Reviews & ratings
+- Chatbot for queries (order history, cart, product details)
+- Browse products with **filter, sort, pagination**
+- Cart & Checkout: **coupons**, **addresses**, **Razorpay/Stripe**
+- Wishlist, Reviews & ratings
 
 ### 🛍️ Seller
 
-* Dashboard with **earnings graphs** (today / last 7 days / last 12 months)
-* Reports: sales, earnings, refunds, cancellations
-* Product & Order management
+- Dashboard with **earnings graphs** (today / last 7 days / last 12 months)
+- Reports: sales, earnings, refunds, cancellations
+- Product & Order management
 
 ### 🛠️ Admin
 
-* Seller approval/suspension
-* Coupon & Deal/promo management
+- Seller approval/suspension
+- Coupon & Deal/promo management
 
 ---
 
 ## 🗂️ Core Entities (ER Overview)
 
-
 ```mermaid
-
 erDiagram
-
   User ||--o{ Address : has
-
   User ||--o{ Order : places
-
   User ||--o{ Review : writes
-
   User ||--o{ Transaction : performs
-
   User ||--|| Wishlist : "has 1"
-
   User ||--|| Cart : "has 1"
 
-
-
   Cart ||--o{ CartItem : contains
-
   CartItem }o--|| Product : refers
 
-
-
   Product }o--|| Category : belongs_to
-
   Product ||--o{ Review : receives
-
   Product }o--|| Seller : offered_by
 
-
-
   Order ||--o{ OrderItem : contains
-
   OrderItem }o--|| Product : refers
-
   Order }o--|| Address : ships_to
-
   PaymentOrder ||--o{ Order : includes
-
-
 
   Coupon }o--o{ User : used_by
 
-
-
   Seller ||--o{ Product : sells
-
   Seller ||--o{ Transaction : participates_in
-
   Seller ||--|| SellerReport : "has 1"
 
-
-
   VerificationCode ||--|| User : "may belong to"
-
   VerificationCode ||--|| Seller : "may belong to"
-
 ```
 
-
-
 > _Note: Diagram is indicative; actual fields/constraints live in the code._
-
 
 ---
 
@@ -190,10 +192,9 @@ erDiagram
 ```bash
 cd Ecomm-springboot-backend
 ./mvnw spring-boot:run    # Linux/macOS
-
 ```
 
-*(Require `application.properties` with MySQL, JWT, Mail, and Payment credentials)*
+*(Requires `application.properties` with MySQL, JWT, Mail, and Payment credentials)*
 
 ### 2) Frontend (React + TS)
 
@@ -201,10 +202,9 @@ cd Ecomm-springboot-backend
 cd Ecomm-react-tsx-frontend
 npm install
 npm run dev   # http://localhost:5173
-
 ```
 
-*(Require `.env` with API Base URL and Payment Public Keys)*
+*(Requires `.env` with API Base URL and Payment Public Keys)*
 
 ---
 
@@ -222,21 +222,21 @@ helm install ecomm-frontend ./k8s-manifests/frontend-chart
 
 # Verify Pods are running
 kubectl get pods -n default
-
 ```
 
 ---
 
 ## 🛣️ Roadmap
 
-* [x] Full Stack App Development (Spring Boot + React)
-* [x] Role-Based Access Control (Admin, Seller, Customer)
-* [x] Automated CI Pipeline (GitHub Actions)
-* [x] Code Quality & Security Scanning (SonarCloud, OWASP)
-* [ ] Containerization & Kubernetes Deployment (In Progress)
-* [ ] Setup ArgoCD for GitOps automated deployments
-* [ ] Implement Monitoring with Prometheus & Grafana
-* [ ] Infrastructure setup via Terraform
+- [x] Full Stack App Development (Spring Boot + React)
+- [x] Role-Based Access Control (Admin, Seller, Customer)
+- [x] Automated CI Pipeline (GitHub Actions)
+- [x] Code Quality & Security Scanning (SonarCloud, OWASP)
+- [ ] Containerization & Kubernetes Deployment (In Progress)
+- [ ] Setup ArgoCD for GitOps automated deployments
+- [ ] Multi-environment promotion, approval gates & automated rollbacks
+- [ ] Implement Monitoring with Prometheus & Grafana
+- [ ] Infrastructure setup via Terraform
 
 ---
 
@@ -248,9 +248,9 @@ kubectl get pods -n default
 
 ## 🔐 Security Notes
 
-* Secrets (DB credentials, API Keys) are injected via **GitHub Secrets** during CI/CD.
-* Container images are automatically scanned for CVEs using **Trivy**.
-* Strict **RBAC** implemented at the API level using Spring Security.
+- Secrets (DB credentials, API Keys) are injected via **GitHub Secrets** during CI/CD.
+- Container images are automatically scanned for CVEs using **Trivy**.
+- Strict **RBAC** implemented at the API level using Spring Security.
 
 ---
 <!-- Test cases-->
@@ -259,4 +259,3 @@ kubectl get pods -n default
 ## 📄 License
 
 MIT — see `LICENSE` for details.
-
