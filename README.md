@@ -22,7 +22,7 @@ Ecommerce-react-spring-boot/
 ├─ Ecomm-react-tsx-frontend/     # React + TypeScript app (Redux Toolkit, MUI, Tailwind)
 ├─ Ecomm-springboot-backend/      # Spring Boot REST API (JWT, Spring Security, MySQL)
 ├─ .github/workflows/             # GitHub Actions CI/CD Pipelines
-└─ k8s-manifests/                 # Helm Charts & Kubernetes YAML files
+└─ helm-charts/                 # Helm Charts & Kubernetes YAML files
 ```
 
 ---
@@ -214,11 +214,11 @@ Ensure you have `Docker`, `Minikube`/`Kind`, and `Helm` installed.
 
 ```bash
 # Apply ConfigMaps and Secrets
-kubectl apply -f k8s-manifests/secrets.yaml
+kubectl apply -f helm-charts/secrets.yaml
 
 # Install Backend and Frontend via Helm
-helm install ecomm-backend ./k8s-manifests/backend-chart
-helm install ecomm-frontend ./k8s-manifests/frontend-chart
+helm install ecomm-backend ./helm-charts/backend-chart
+helm install ecomm-frontend ./helm-charts/frontend-chart
 
 # Verify Pods are running
 kubectl get pods -n default
